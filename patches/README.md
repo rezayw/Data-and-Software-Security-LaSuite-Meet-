@@ -2,7 +2,7 @@
 
 ## ✅ Status: COMPLETE AND READY FOR DEPLOYMENT
 
-Location: `/Users/rezayw4/Desktop/meett/meet/patches/`
+Location: `patches/`
 
 ---
 
