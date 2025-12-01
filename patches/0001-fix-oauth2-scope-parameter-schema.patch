@@ -1,0 +1,64 @@
+--- a/docs/resource_server.yaml
++++ b/docs/resource_server.yaml
+@@ -230,25 +230,47 @@ components:
+         required:
+         - client_id
+         - client_secret
+         - grant_type
+         - scope
+       properties:
+         client_id:
+           type: string
+           description: Application client identifier
+           example: "550e8400-e29b-41d4-a716-446655440000"
+         client_secret:
+           type: string
+           format: password
+           writeOnly: true
+           description: Application secret key
+           example: "1234567890abcdefghijklmnopqrstuvwxyz"
+         grant_type:
+           type: string
+           enum:
+             - client_credentials
+           description: OAuth2 grant type (must be 'client_credentials')
+           example: "client_credentials"
+         scope:
+-          type: string
+-          format: email
++          type: array
++          items:
++            type: string
++          pattern: '^[a-z0-9:_]+(\s+[a-z0-9:_]+)*$'
+           description: |
+-            Email address of the user to delegate.
+-            The application will act on behalf of this user.
+-            Note: This parameter is named 'scope' to align with OAuth2 conventions,
+-            but accepts an email address to identify the user. This design allows
+-            for future extensibility.
+-          example: "user@example.com"
++            Space-separated list of OAuth2 permission scopes required by the application.
++            Each scope must follow the pattern: resource:action (e.g., 'meeting:read', 'meeting:write').
++            Do NOT include email addresses or user identifiers in this parameter.
++            For user delegation, use the 'delegated_user' parameter instead.
++          example: 
++            - "meeting:read"
++            - "meeting:write"
++            - "recording:read"
++        delegated_user:
++          type: string
++          format: email
++          nullable: true
++          description: |
++            Optional delegated user identity.
++            When provided, the application will act on behalf of this user.
++            IMPORTANT: This parameter requires the client to possess the 'delegation:act_as_user' permission.
++            The authorization server MUST validate:
++            1. Client has 'delegation:act_as_user' permission
++            2. Delegated user exists in the system
++            3. Valid delegation consent exists from the target user
++            Omit this parameter if acting as the client application itself.
++          example: "john.doe@example.com"
+ 
+     TokenResponse:
+       type: object
