@@ -1,46 +1,48 @@
-# 🔐 LaSuite Meet — Patch & Security Testing
-
+# 🔐 LaSuite Meet — OAuth2 `scope:email` Misuse  
 Short, visual, and easier to read.
 
-## 🎯 Goal
-
-Strengthen LaSuite Meet by applying **hardening patches** and performing **targeted pentesting**.
-
----
-
-## 🩹 Patches for Hardening (`patches/`)
-
-### 🔧 Misuse Scope Fix
-
-* 🔒 Tighten permission boundaries
-* 🚫 Block IDOR & broken access control
-* 🧩 Add server-side authorization checks
-* 📉 Enforce least-privilege roles
-
-### 🛡 System & App Hardening
-
-* 📦 Update OS & dependencies
-* ✂️ Disable unused services/modules
-* 🌐 Enforce TLS 1.2+ & secure ciphers
+## 🎯 Goal  
+Mencegah dan mendeteksi penyalahgunaan **OAuth2 `scope=email`**, termasuk akses email user tanpa izin atau tanpa kebutuhan fungsional.
 
 ---
 
-## 🕵️ Security Testing (`security-testing/`)
+# 🩹 Patches for Hardening (`patches/`)
 
-### 🎯 Pentesting Misuse Scope
+## 🔧 Scope `email` Enforcement
+- 🔒 Validasi **server-side** bahwa `scope=email` hanya boleh diberikan kepada client yang diizinkan.  
+- 🎯 Gunakan **whitelist** untuk aplikasi yang memang membutuhkan email.  
+- 🚫 Tolak token request jika user tidak memberikan konsen eksplisit untuk akses email.  
+- 🧩 Buat mapping: *role/user → kebutuhan email → allowed scopes*.  
+- 🧪 Hindari default-grant: email tidak boleh diberikan tanpa request eksplisit.
 
-* 🔍 Map roles & privilege levels
-* 🧨 Test horizontal & vertical escalation
-* 🛑 Validate patched endpoints block over-access
-* 📁 Check IDOR, BAC, session flaws
+## 🛡 Sensitive Data Handling
+- 🔏 Enkripsi email dalam database atau storage internal.  
+- ✂️ Hindari penulisan email ke logs atau debug output.  
+- 📦 Nonaktifkan endpoint lama yang masih mengembalikan email secara otomatis.  
+- 🚧 Minimalkan exposure: gunakan masking email untuk tampilan tertentu (opsional).
 
 ---
 
-## 📊 Monitoring
+# 🕵️ Security Testing (`security-testing/`)
 
-* 🧭 Enable audit logs
-* 🚨 Alert on anomalies
+## 🎯 Pentesting `scope=email` Misuse
+- 🔍 Enumerasi apakah aplikasi bisa meminta `scope=email` walau tidak terdaftar untuk itu.  
+- 🧪 Modifikasi parameter `scope` pada proses login/consent (scope injection/inflation).  
+- 🛑 Uji apakah API **menolak** akses email jika token tidak memiliki `scope=email`.  
+- 🧨 Coba akses endpoint profil/email dengan token minimal permissions.  
+- 🔁 Tes apakah refresh token dapat digunakan untuk mendapatkan scope baru (scope escalation).  
+- 📂 Verifikasi bahwa email tidak muncul di endpoint lain (IDOR/BAC).
 
 ---
 
+# 📊 Monitoring
 
+## 👀 Observability & Alerts
+- 🧭 Log setiap permintaan `scope=email` beserta client_id dan user_id.  
+- 🚨 Buat alert jika terjadi anomali:  
+  - Banyak permintaan `scope=email` dari satu aplikasi  
+  - Permintaan di luar jam normal  
+  - Aplikasi yang sebelumnya tidak pernah meminta email  
+- 📈 Audit pemanggilan endpoint email secara berkala untuk mendeteksi scraping.
+
+---
